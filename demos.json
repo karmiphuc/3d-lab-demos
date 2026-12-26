@@ -1,5 +1,19 @@
 [
   {
+    "folder": "samurai-and-mongol-general",
+    "title": "The Field, 1274",
+    "text": "A samurai and a Mongol general duel in long grass, in a hard wind, under cherry blossom. A 45-second film in thirteen shots, drawn live with WebGPU, or WebGL2 where that is missing.",
+    "load": "40 MB live, or a 22 MB video",
+    "alt": "A samurai in a white mask and black horns faces a Mongol general in gilt armour in long grass under cherry trees"
+  },
+  {
+    "folder": "winged-hussars-vienna",
+    "title": "The Winged Hussars at Vienna",
+    "text": "The charge that relieved Vienna on 12 September 1683. A 40-second film in ten shots with over three hundred riders, drawn live with WebGPU, or WebGL2 where that is missing.",
+    "load": "27 MB live",
+    "alt": "Winged hussars ride at the camera out of dust and low sun, lances levelled"
+  },
+  {
     "folder": "two-knights-fighting",
     "title": "Two knights, fighting",
     "text": "A 20-second sword fight you can walk round, slow down and relight. The blows come from the code-sculpted-armies soldiers. Code shapes the armour in Blender, and Three.js draws the scene.",
