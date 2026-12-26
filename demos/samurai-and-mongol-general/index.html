@@ -13,29 +13,40 @@
 <div id="bar"><button id="play">Pause</button><input id="seek" type="range" min="0" max="45" step="0.01" value="0" aria-label="Position in the film"><span id="time">0:00</span><button id="mute" class="wide">Sound off</button><button id="tier" class="wide" hidden>Max</button><button id="swap" class="wide">Video</button><button id="full" class="wide">Full screen</button></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module">
-const only = new URLSearchParams(location.search).get('tier'); let gpu = null, tier = only === 'standard' || !navigator.gpu ? 'standard' : 'max', slow = 0; const $ = i => document.getElementById(i), B = document.body, LONG = 45, track = new Audio('film.m4a'); track.preload = 'auto';
+const only = new URLSearchParams(location.search).get('tier'); let gpu = null, tier = only === 'standard' || !navigator.gpu ? 'standard' : 'max'; const $ = i => document.getElementById(i), B = document.body, LONG = 45, track = new Audio('film.m4a'); track.preload = 'auto';
 // a clock with the manners of an audio element, for a browser that cannot play the sound
 const quiet = { t: 0, from: 0, paused: true, muted: false, get currentTime() { return this.paused ? this.t : Math.min(LONG, this.t + (performance.now() - this.from) / 1000); }, set currentTime(x) { this.t = x; this.from = performance.now(); }, get ended() { return this.currentTime >= LONG - .01; }, play() { this.from = performance.now(); this.paused = false; return Promise.resolve(); }, pause() { this.t = this.currentTime; this.paused = true; } };
-let sound = track; track.addEventListener('error', () => { quiet.currentTime = 0; sound = quiet; if (mode === 'live') quiet.play(); }); const v = $('v'); let F = null, mode = '', busy = false, scale = 1, times = [], last = 0, idle = 0, drawn = -1, low = 0;
+let sound = track; track.addEventListener('error', () => { quiet.currentTime = 0; sound = quiet; if (mode === 'live') quiet.play(); }); const v = $('v'); let F = null, mode = '', busy = false, scale = 1, times = [], last = 0, idle = 0, drawn = -1, low = 0, shot = -1;
 const clock = () => mode === 'video' ? v : sound, box = () => { const w = Math.min(innerWidth, innerHeight * 2.388); return [Math.round(w), Math.round(w / 2.388)]; }, dpr = () => Math.min(devicePixelRatio || 1, 2);
-const fit = () => { if (!F) return; const [w, h] = box(); const most = Math.min(1, 2200 / (w * dpr())); F.resize(w * dpr(), h * dpr(), scale * most); drawn = -1; };
+const fit = () => { if (!F) return; const [w, h] = box(); const most = Math.min(1, 2200 / (w * dpr())); F.resize(w * dpr(), h * dpr(), scale * most); drawn = -1; if (mode) { drawn = Math.min(clock().currentTime || 0, LONG - .02); F.frame(drawn); } };          // a canvas is empty once its size is set: it is drawn again before anybody sees it
 // Max draws with WebGPU. Standard draws the same film with WebGL2, for browsers and cards that need it. A canvas can only ever belong to one of them
+const done = () => { if (gpu) return gpu.d.queue.onSubmittedWorkDone(); const g = F.r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); };
+// how fine a picture this machine can draw in time: settled on the hardest moment of the film before it starts, so that nothing changes size while it plays
+async function gauge() {
+  const T = 'field' === 'vienna' ? 33 : 17, least = gpu ? .5 : .42; let ms = 0;
+  const time = async k => { const a = performance.now(); for (let i = 0; i < k; i++) F.frame(T + i / 60); await done(); return (performance.now() - a) / k; }, until = performance.now() + 4000;
+  for (let n = 0; n < 4; n++) { fit(); ms = await time(1); if (ms < 250) { await time(1); ms = await time(4); } if (ms <= 19 || scale <= least || performance.now() > until) break; scale = ms > 250 ? least : Math.max(least, scale * Math.max(.55, Math.sqrt(15 / ms))); F.thin(scale < .75 ? .6 : 1); }
+  fit();
+  return ms;
+}
 async function build() {
   const old = $('c'), c = old.cloneNode(false); old.replaceWith(c); const [m, T, E] = await Promise.all([import('./field.js'), import('three'), import('./engine.js')]), [w, h] = box(); gpu = null; F = null; let P;
   if (tier === 'max') try { const [{ Max }, S] = await Promise.all([import('./gpu.js'), fetch('shaders.json').then(r => r.json())]); gpu = await Max.open(c, S); E.MAX.on = true; F = await m.make(c, { w, h, gpu }); } catch (e) { console.warn('No Max here:', e.message || e); gpu = null; F = null; tier = 'standard'; return build(); }
   else { E.MAX.on = false; if (!document.createElement('canvas').getContext('webgl2')) throw new Error('no WebGL2'); F = await m.make(c, { w, h, dpr: 1 }); }
-  await new Promise(r => { T.DefaultLoadingManager.onLoad = r; setTimeout(r, 6000); }); fit(); F.frame(.9); if (gpu) await gpu.d.queue.onSubmittedWorkDone(); await new Promise(r => setTimeout(r, 60)); $('tier').hidden = !navigator.gpu; $('tier').textContent = tier === 'max' ? 'Max: WebGPU' : 'Standard: WebGL2';
+  await new Promise(r => { T.DefaultLoadingManager.onLoad = r; setTimeout(r, 6000); }); fit(); F.frame(.9); await done(); const ms = await gauge(); if (gpu && ms > 45 && !only) { tier = 'standard'; scale = 1; return build(); } await new Promise(r => setTimeout(r, 60)); $('tier').hidden = !navigator.gpu; $('tier').textContent = tier === 'max' ? 'Max: WebGPU' : 'Standard: WebGL2';
 }
 async function live() {
   if (busy) return; if (!F) { busy = true; $('live').disabled = true; $('say').textContent = 'Loading the scene. This takes a few seconds.'; if (matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 800) scale = .6; try { await build(); } catch (e) { console.error(e); $('say').textContent = 'This browser cannot draw the scene. The video shows the same film.'; $('live').disabled = false; busy = false; return; } busy = false; $('live').disabled = false; }
   const t = mode === 'video' && !v.ended ? v.currentTime : 0; v.pause(); mode = 'live'; B.classList.remove('video'); start(t);
 }
-async function change(to) { if (busy) return; busy = true; const t = sound.currentTime, was = mode; sound.pause(); mode = 'wait'; tier = to; scale = 1; slow = 0; $('tier').textContent = 'Loading'; try { await build(); } finally { busy = false; } mode = was; start(t); }
+async function change(to) { if (busy) return; busy = true; const t = sound.currentTime, was = mode; sound.pause(); mode = 'wait'; tier = to; scale = 1; $('tier').textContent = 'Loading'; try { await build(); } finally { busy = false; } mode = was; start(t); }
 function video() { const t = mode === 'live' ? sound.currentTime : 0; sound.pause(); mode = 'video'; B.classList.add('video'); start(t); }
 function start(t) { B.classList.add('on'); const c = clock(); c.muted = sound.muted; c.currentTime = t; c.play().catch(e => { if (e.name === 'NotSupportedError' && c === track) { sound = quiet; quiet.currentTime = t; quiet.play(); } }); $('swap').textContent = mode === 'video' ? 'Live' : 'Video'; wake(); requestAnimationFrame(tick); }
 let going = false; function tick(now) {
   if (mode !== 'live') { going = false; show(); if (mode === 'video') setTimeout(() => requestAnimationFrame(tick), 100); return; } show(); const t = Math.min(sound.currentTime, LONG - .02);
-  if (Math.abs(t - drawn) > .004) { F.frame(t); drawn = t; if (!sound.paused) { const d = now - last; if (d < 600) times.push(d); if (times.length >= 45) { times.sort((a, b) => a - b); const m = times[22]; times = []; if (m > 30 && scale > (gpu ? .5 : .42)) { scale *= m > 60 ? .7 : .84; F.thin(scale < .75 ? .6 : 1); fit(); } else if (gpu && m > 45 && ++slow === 2) change('standard'); else if (!gpu && m > 90 && ++low === 2) $('swap').textContent = 'Smoother: video'; } } } last = now; requestAnimationFrame(tick);
+  if (Math.abs(t - drawn) > .004) { const q = F.SHOTS.findIndex(q => t < q.at + q.long), cut = q !== shot; shot = q;
+    if (cut && times.length > 30) { times.sort((a, b) => a - b); const m = times[times.length >> 1]; if (m > 34 && scale > (gpu ? .5 : .42)) { scale = Math.max(gpu ? .5 : .42, scale * .8); F.thin(scale < .75 ? .6 : 1); fit(); } else if (m > 60 && ++low === 2) $('swap').textContent = 'Smoother: video'; } if (cut) times = [];          // only at a cut, where the picture changes anyway
+    F.frame(t); drawn = t; if (!sound.paused && !cut) { const d = now - last; if (d < 600) times.push(d); } } last = now; requestAnimationFrame(tick);
 }
 function show() { const c = clock(), t = c.currentTime || 0; if (document.activeElement !== $('seek') || !c.paused) $('seek').value = t; $('time').textContent = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; $('play').textContent = c.ended ? 'Again' : c.paused ? 'Play' : 'Pause'; }
 const toggle = () => { const c = clock(); if (c.ended) c.currentTime = 0; c.paused ? c.play() : c.pause(); wake(); }; function wake() { B.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { if (mode && !clock().paused && !$('bar').contains(document.activeElement)) B.classList.add('idle'); }, 2400); }
