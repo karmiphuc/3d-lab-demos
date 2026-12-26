@@ -1,0 +1,22 @@
+{
+ "total": 12106342,
+ "files": {
+  "cloth_n.jpg": 222280,
+  "coat_hero.webp": 483708,
+  "coat_rival.webp": 696780,
+  "ground.jpg": 547039,
+  "ground_m.jpg": 488324,
+  "ground_n.jpg": 1154384,
+  "hero.glb": 2507624,
+  "hero_mask.webp": 218748,
+  "leather_n.jpg": 284418,
+  "mail_m.jpg": 230393,
+  "mail_n.jpg": 275448,
+  "rival.glb": 2666924,
+  "rival_mask.webp": 220216,
+  "shield_rival.jpg": 537536,
+  "shield_rival_n.jpg": 626399,
+  "steel_m.jpg": 642329,
+  "steel_n.jpg": 303792
+ }
+}
