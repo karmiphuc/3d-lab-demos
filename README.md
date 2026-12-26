@@ -2,11 +2,11 @@
 
 Interactive 3D scenes that run in the browser, with no build step. The gallery is at [karmiphuc.github.io/3d-lab-demos](https://karmiphuc.github.io/3d-lab-demos/).
 
-![Two knights crossing swords at sunset, the left half finished, the right half shown as a quad mesh](demos/two-knights-fighting/share.jpg)
+![A knight in red strikes the raised shield of another at sunset, the left half finished, the right half shown as a quad mesh](demos/two-knights-fighting/share.jpg)
 
 | Demo | What it is |
 |---|---|
-| [Two knights, fighting](https://karmiphuc.github.io/3d-lab-demos/demos/two-knights-fighting/) | A 14-second sword fight you can scrub, slow down and relight. Inspect shows the quads, four levels of detail and the moving colliders. |
+| [Two knights, fighting](https://karmiphuc.github.io/3d-lab-demos/demos/two-knights-fighting/) | A 16-second sword fight you can scrub, slow down and relight. Inspect shows the quads, four levels of detail and the moving colliders. |
 
 ## Run it
 
@@ -31,7 +31,7 @@ GitHub Pages serves the root of `main`, so a push is a release.
 
 **Two knights, fighting**
 
-- Motion: the data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217. The clips are 02_07 and 02_08, joined and retimed, with fists, swords and shield adjusted so that the blows meet. The data may not be resold, even converted.
+- Motion: guards and blows are the key-posed tables of [code-sculpted-armies](https://github.com/karmiphuc/code-sculpted-armies) (MIT, © 2026 karmiphuc), fitted to heavier men in plate. Parries, the kneel, the footwork between blows and the two-man timing were added here.
 - Code: [three.js](https://threejs.org) and [meshoptimizer](https://github.com/zeux/meshoptimizer), both under the MIT licence. Their licence texts are in the demo's `vendor` folder.
 
 Typefaces are Barlow and Grenze, loaded from Google Fonts.

@@ -1,5 +1,5 @@
 // The fight. Where each man stands comes from his motion file; `at` and `turn` here would override it.
-export const PAGE = { title: 'Two knights, fighting', hint: 'Drag to walk round them, scroll or pinch to come closer', tools: true, credit: 'The data used in this project was obtained from <a href="http://mocap.cs.cmu.edu" target="_blank" rel="noopener">mocap.cs.cmu.edu</a>. The database was created with funding from NSF EIA-0196217.' };
+export const PAGE = { title: 'Two knights, fighting', hint: 'Drag to walk round them, scroll or pinch to come closer', tools: true, credit: 'The blows are the key-posed sword fighting of <a href="https://github.com/karmiphuc/code-sculpted-armies" target="_blank" rel="noopener">code-sculpted-armies</a>.' };
 export const FIGURES = [{ name: 'hero' }, { name: 'rival', shield: true }];
 // button label, camera, target, how much farther back on an upright phone, and [figure, bone] to travel with: camera and target are then measured from that bone
 export const VIEWS = {

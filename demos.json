@@ -2,8 +2,8 @@
   {
     "folder": "two-knights-fighting",
     "title": "Two knights, fighting",
-    "text": "A 14-second sword fight you can walk round, slow down and relight. The bodies move from motion capture. Code shapes the armour in Blender, and Three.js draws the scene.",
-    "load": "12 MB, or 5 MB on a phone",
-    "alt": "Two armoured knights cross swords at sunset on a muddy field, one in green behind a shield, one in red with a gold sun on his back"
+    "text": "A 16-second sword fight you can walk round, slow down and relight. The blows come from the code-sculpted-armies soldiers. Code shapes the armour in Blender, and Three.js draws the scene.",
+    "load": "13 MB, or 6 MB on a phone",
+    "alt": "At sunset on a muddy field a knight in red drives a two-handed sword into the raised green shield of a knight in a pointed helmet"
   }
 ]
