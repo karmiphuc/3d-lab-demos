@@ -228,7 +228,7 @@ const press = (box, id) => box.querySelectorAll('button').forEach(b => b.setAttr
 
 let fly = null;
 function go(id, now) {
-  const [, p, t, tall = 1.1, who] = VIEWS[id], P = V3(...p), T = V3(...t); CHASE.bone = null; if (who) { const m = men.find(q => q.name === who[0]); CHASE.bone = m.bones[who[1]]; chase(0, true); P.add(CHASE.at); T.add(CHASE.at); } if (innerWidth < innerHeight) P.sub(T).multiplyScalar(tall).add(T);
+  const [, p, t, tall = 1.1, who] = VIEWS[id], P = V3(...p), T = V3(...t); CHASE.bone = null; CHASE.mid = false; if (who) { if (who[0] === 'all') CHASE.mid = moving(); else CHASE.bone = men.find(q => q.name === who[0]).bones[who[1]]; if (!CHASE.bone && !CHASE.mid) CHASE.at.set(0, 0, 0); chase(0, true); P.add(CHASE.at); T.add(CHASE.at); } if (innerWidth < innerHeight) P.sub(T).multiplyScalar(tall).add(T);
   press($('views'), id); redraw(8); if (now || still) { camera.position.copy(P); orbit.target.copy(T); orbit.update(); return; }
   const a = new THREE.Spherical().setFromVector3(camera.position.clone().sub(orbit.target)), b = new THREE.Spherical().setFromVector3(P.sub(T)); while (b.theta - a.theta > Math.PI) b.theta -= 2 * Math.PI; while (a.theta - b.theta > Math.PI) b.theta += 2 * Math.PI; fly = { a, b, t0: orbit.target.clone(), t1: T, s: performance.now() };
 }
@@ -312,12 +312,12 @@ function pose(t) {
 function play(on) { PLAY.on = on; $('go').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('go').dataset.on = +on; redraw(4); }
 function timeline(hits) {
   $('play').hidden = false; $('time').max = PLAY.long; $('marks').replaceChildren(...hits.map(h => { const i = document.createElement('i'); i.style.left = `${h / PLAY.long * 100}%`; return i; }));
-  $('go').onclick = () => play(!PLAY.on); $('time').oninput = e => { play(false); pose(+e.target.value); }; $('rate').onclick = () => { const R = [1, .5, .25, .1]; PLAY.rate = R[(R.indexOf(PLAY.rate) + 1) % R.length]; $('rate').textContent = { 1: '1×', .5: '½×', .25: '¼×', .1: '⅒×' }[PLAY.rate]; };
+  $('go').onclick = () => play(!PLAY.on); $('time').oninput = e => { play(false); pose(+e.target.value); chase(9); }; $('rate').onclick = () => { const R = [1, .5, .25, .1]; PLAY.rate = R[(R.indexOf(PLAY.rate) + 1) % R.length]; $('rate').textContent = { 1: '1×', .5: '½×', .25: '¼×', .1: '⅒×' }[PLAY.rate]; };
   addEventListener('keydown', e => { if (e.key === ' ' && !/^(BUTTON|INPUT)$/.test(e.target.tagName)) { e.preventDefault(); play(!PLAY.on); } }); play(PLAY.on);
 }
-// close-ups travel with the man they show
+// close-ups travel with the man they show; ['all'] keeps the middle of all of them in the picture, softly, as a camera operator would
 const CHASE = { bone: null, at: V3() }, NOW = V3();
-function chase(dt, snap) { if (!CHASE.bone) return; NOW.setFromMatrixPosition(CHASE.bone.matrixWorld); const k = snap ? 1 : 1 - Math.exp(-dt * 5); NOW.sub(CHASE.at).multiplyScalar(k); CHASE.at.add(NOW); if (!snap) { camera.position.add(NOW); orbit.target.add(NOW); if (fly) { fly.t0.add(NOW); fly.t1.add(NOW); } } }
+function chase(dt, snap) { if (CHASE.mid) { let x = 0, z = 0; for (const m of men) { NOW.setFromMatrixPosition(m.bones.pelvis.matrixWorld); x += NOW.x / men.length; z += NOW.z / men.length; } NOW.set(x, 0, z); } else if (CHASE.bone) NOW.setFromMatrixPosition(CHASE.bone.matrixWorld); else return; const k = snap ? 1 : 1 - Math.exp(-dt * (CHASE.mid ? 1.8 : 5)); NOW.sub(CHASE.at).multiplyScalar(k); CHASE.at.add(NOW); if (!snap) { camera.position.add(NOW); orbit.target.add(NOW); if (fly) { fly.t0.add(NOW); fly.t1.add(NOW); } } }
 async function inspect(look, lod) {
   if (look) INS.look = look; if (lod !== undefined) INS.lod = lod; press($('i-look'), INS.look); press($('i-lod'), String(INS.lod));
   if (INS.look === 'quads') for (const m of men) if (!m.wire) {
