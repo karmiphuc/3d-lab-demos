@@ -6,7 +6,7 @@ Interactive 3D scenes that run in the browser, with no build step. The gallery i
 
 | Demo | What it is |
 |---|---|
-| [Two knights, fighting](https://karmiphuc.github.io/3d-lab-demos/demos/two-knights-fighting/) | A 25-second sword fight you can scrub, slow down and relight. Inspect shows the quads, four levels of detail and the moving colliders. |
+| [Two knights, fighting](https://karmiphuc.github.io/3d-lab-demos/demos/two-knights-fighting/) | A 20-second sword fight you can scrub, slow down and relight. Inspect shows the quads, four levels of detail and the moving colliders. |
 
 ## Run it
 
