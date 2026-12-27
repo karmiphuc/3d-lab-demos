@@ -2,14 +2,14 @@
   {
     "folder": "samurai-and-mongol-general",
     "title": "The Field, 1274",
-    "text": "A samurai and a Mongol general duel in long grass, in a hard wind, under cherry blossom. A 46-second film in eighteen shots, drawn live with WebGPU, or WebGL2 where that is missing.",
+    "text": "A samurai and a Mongol general duel in long grass, in a hard wind, under cherry blossom. A 46-second film in eighteen shots, drawn live with WebGPU, or WebGL2 where that is missing. Drag to move the camera, or show the mesh.",
     "load": "47 MB live, or a 19 MB video",
     "alt": "A samurai in a white mask and black horns draws a stained katana level through the crook of a raised arm, under cherry trees"
   },
   {
     "folder": "winged-hussars-vienna",
     "title": "The Winged Hussars at Vienna",
-    "text": "The charge that relieved Vienna on 12 September 1683. A 40-second film in ten shots with over three hundred riders, drawn live with WebGPU, or WebGL2 where that is missing.",
+    "text": "The charge that relieved Vienna on 12 September 1683. A 40-second film in ten shots with over three hundred riders, drawn live with WebGPU, or WebGL2 where that is missing. Drag to move the camera, or show the mesh.",
     "load": "27 MB live, or a 13 MB video",
     "alt": "Winged hussars ride at the camera out of dust and low sun, lances levelled"
   },

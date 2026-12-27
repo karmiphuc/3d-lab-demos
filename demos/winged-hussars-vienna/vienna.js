@@ -1,5 +1,5 @@
 // The relief of Vienna, 12 September 1683, late in the day: 40 seconds in ten shots
-import { city } from './city.js'; import { THREE, V3, pack, sky, ground, grass, maps, film, crowd, patch, U, clamp, step } from './engine.js'; import { load, troop } from './rider.js'; import { manMat } from './mats.js'; import { puffs, chunks } from './fx.js'; import { Camera } from './post.js'; import { grow, wood_ } from './tree.js';
+import { city } from './city.js'; import { THREE, V3, pack, sky, ground, grass, maps, film, crowd, patch, U, clamp, step, orbit } from './engine.js'; import { load, troop } from './rider.js'; import { manMat } from './mats.js'; import { puffs, chunks } from './fx.js'; import { Camera } from './post.js'; import { grow, wood_ } from './tree.js';
 export const LONG = 40, TITLE = 'Vienna, 12 September 1683';
 const R = (() => { const h = x => { let a = Math.imul(x ^ 0x9e3779b9, 0x85ebca6b); a ^= a >>> 13; a = Math.imul(a, 0xc2b2ae35); return ((a ^ (a >>> 16)) >>> 0) / 4294967296; }; return (i, k = 0) => h(i * 131 + k * 7919 + 17); })();
 const hill = (x, z) => { const s = step(-6, 250, z); return 21 * (1 - s) + .9 * Math.sin(x * .021 + 1) * Math.cos(z * .019) + .16 * Math.sin(x * .17 + z * .11) - .00035 * x * x * (1 - s) - 3.5 * step(-6, -70, z); };
@@ -36,7 +36,7 @@ export async function make(canvas, { w = 1280, h = 720, dpr = 1, quality = 1, gp
   // another size, or fewer blades of grass, while it runs
   function resize(w, h, k = 1) { r.setPixelRatio(1); r.setSize(Math.round(w * k), Math.round(h * k), false); W = r.domElement.width; H = r.domElement.height; cam.aspect = W / H; C.dispose(); C = new Camera(r, W, H, { bar: Math.max(2.39, W / H - .01) }); }
   const lawns = [G, G2].map(g => [g, g.geometry.instanceCount]), thin = k => lawns.forEach(([g, n]) => { g.geometry.instanceCount = Math.round(n * k); });
-  let pose = '';
+  let pose = ''; const api = {};
   // who is drawn how finely is settled once for a shot, from the nearest he comes in it: a man who changed his mesh, or the order in which he is drawn, on the way would flicker
   const where = (m, go) => { const a = men[m]; return [a.x + Math.sin(go * .05 + a.sway * 9) * .35, go + a.z + Math.sin(go * .021 + a.sway * 7) * .6]; }, plans = new Map();
   function plan(q) {
@@ -47,7 +47,7 @@ export async function make(canvas, { w = 1280, h = 720, dpr = 1, quality = 1, gp
   }
   function stage(t) {                                      // everything as it is at film time t. Nothing remembers the frame before, so any moment can be drawn alone
     const i = Math.max(0, SHOTS.findIndex(q => t < q.at + q.long)), q = SHOTS[t >= LONG ? SHOTS.length - 1 : i], u = Math.min(t, LONG) - q.at, k = u / q.long, tm = u * q.slow, go = q.from + tm * 11, now = q.at * 1.7 + tm; U.t.value = now + 20; if (pose !== q.pose) { pose = q.pose; pools.forEach(P => P.pose(pose)); }
-    const lead = go + men[0].z, c = q.cam(u, k), px = c.p[0], pz = c.p[2] + (q.rel ? lead : 0), lx = c.l[0], lz = c.l[2] + (q.rel ? lead : 0), hy = q.rel && q.at === 10.4 ? hill(0, lead) : null; const jig = (a, f) => Math.sin(now * f + a) * .5 + Math.sin(now * f * 1.73 + a * 2.1) * .3, amp = (q.shake || 0) + (q.rel ? .010 : .004);
+    const lead = go + men[0].z, c = orbit(q.cam(u, k), api.look), px = c.p[0], pz = c.p[2] + (q.rel ? lead : 0), lx = c.l[0], lz = c.l[2] + (q.rel ? lead : 0), hy = q.rel && q.at === 10.4 ? hill(0, lead) : null; const jig = (a, f) => Math.sin(now * f + a) * .5 + Math.sin(now * f * 1.73 + a * 2.1) * .3, amp = (q.shake || 0) + (q.rel ? .010 : .004);
     cam.position.set(px + jig(1, 9) * amp, Math.max(hill(px, pz) + .25, (hy ?? hill(px, pz)) + c.p[1]) + jig(4, 11) * amp, pz); cam.up.set(0, 1, 0); cam.lookAt(lx, (hy ?? hill(lx, Math.min(lz, 260))) + c.l[1] + jig(7, 8) * amp * .4, lz); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); U.eye.value.copy(cam.position); const dir = V3(lx, 0, lz).sub(V3(px, 0, pz)).normalize(); const ahead = Math.min(20, 520 / c.fov); G.uni.uAt.value.set(px + dir.x * ahead, pz + dir.z * ahead); G2.uni.uAt.value.set(px + dir.x * 95, pz + dir.z * 95);
     const foc = V3(px, 0, pz).addScaledVector(dir, Math.min(c.s ?? c.f, 22)); foc.y = hill(foc.x, foc.z); const sh = S.light.shadow.camera, ext = clamp((c.s ?? c.f) * .8, 5, 34); if (Math.abs(sh.right - ext) > .5) { sh.left = sh.bottom = -ext; sh.right = sh.top = ext; sh.updateProjectionMatrix(); } S.light.target.position.copy(foc); S.light.position.copy(foc).addScaledVector(S.dir, 90); S.light.target.updateMatrixWorld();
     // the men, nearest first into the finest pool
@@ -67,5 +67,5 @@ export async function make(canvas, { w = 1280, h = 720, dpr = 1, quality = 1, gp
   }
   const look = { uE: 1.0, uCon: .66, uSat: 1.08, uGl: .075, uG: .024 };
   function frame(t, sub = 1, dt = 1 / 24) { let a; if (sub <= 1) { a = stage(t); C.shoot(s, cam, { focus: a.c.f, open: a.c.open, shot: a.q.at, time: t, seed: Math.floor(t * 24) % 97 }); C.develop(C.dof, { ...look, uE: a.q.e || 1, uFade: fade(t) }); } else { for (let i = 0; i < sub; i++) { const end = SHOTS.find(q => t < q.at + q.long); a = stage(Math.min(t + (i / sub) * dt * .5, end ? end.at + end.long - 1e-3 : t)); C.shoot(s, cam, { focus: a.c.f, open: a.c.open, shot: a.q.at, time: t, seed: Math.floor(t * 24) * 3 + i }); C.add(1 / sub, !i); } C.develop(C.sum, { ...look, uE: a.q.e || 1, uFade: fade(t) }); } return a; }
-  const fade = t => step(0, .8, t) * step(LONG, LONG - 1.6, t); return { frame, stage, resize, thin, r, s, cam, S, LONG, SHOTS };
+  const fade = t => step(0, .8, t) * step(LONG, LONG - 1.6, t); return Object.assign(api, { frame, stage, resize, thin, r, s, cam, S, LONG, SHOTS });
 }

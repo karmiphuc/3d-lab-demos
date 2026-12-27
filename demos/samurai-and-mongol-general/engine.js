@@ -69,3 +69,9 @@ vec2 sd=vec2(-sin(a*1.7),cos(a*1.7));vec3 up=vec3(dir.x*sin(th),cos(th),dir.y*si
   const M = new THREE.Mesh(g, m); M.frustumCulled = false; M.receiveShadow = true; M.uni = uni; return M;
 }
 export function film(canvas, { w = 1280, h = 720, dpr = 1, gpu = null } = {}) { if (gpu) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); return { gpu, domElement: canvas, shadowMap: {}, info: { render: {} }, setPixelRatio() {}, setSize(a, b) { canvas.width = a; canvas.height = b; } }; } const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true, reversedDepthBuffer: true }); r.setPixelRatio(dpr); r.setSize(w, h, false); r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; return r; }
+
+/** the viewer takes the camera: it goes round whatever the shot is sharp on. by: { yaw, pitch, zoom }, or nothing */
+export function orbit(c, by) {
+  if (!by) return c; const p = V3(...c.p), d = V3(...c.l).sub(p).normalize(), f = c.s ?? c.f, at = p.clone().addScaledVector(d, f), v = p.sub(at), up = clamp(Math.asin(clamp(v.y / f, -1, 1)) + by.pitch, -.12, 1.35), a = Math.atan2(v.x, v.z) + by.yaw, r = f * by.zoom;
+  return { ...c, p: [at.x + Math.sin(a) * Math.cos(up) * r, at.y + Math.sin(up) * r, at.z + Math.cos(a) * Math.cos(up) * r], l: [at.x, at.y, at.z], f: r, s: c.s === undefined ? undefined : r };
+}

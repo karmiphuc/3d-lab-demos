@@ -12,6 +12,14 @@ Interactive 3D scenes that run in the browser, with no build step. The gallery i
 
 [Three fights, two days](https://karmiphuc.github.io/3d-lab-demos/devblog/) is a short devblog on how the three were made, and what went wrong first.
 
+## It is code, not a video
+
+Press **Play it live** in any demo. Every frame is then worked out by your own computer.
+
+- **Move the camera.** Drag while they fight, or pause and walk round a blow that has just landed. Scroll to go closer.
+- **Show the mesh.** The button strips the paint off and draws the edges of the model.
+- **Run it offline.** The steps below need nothing but Python and a browser. The films also come as video files for phones; delete `film.mp4` and Live still plays.
+
 ## Run it
 
 ```sh
@@ -50,3 +58,7 @@ GitHub Pages serves the root of `main`, so a push is a release.
 - They are films, not reconstructions. The samurai's mask, mirror crest and paired swords belong to later centuries than 1274.
 
 Typefaces are Barlow and Grenze, loaded from Google Fonts.
+
+## Licence
+
+The code and models are under the [MIT licence](LICENSE), © 2026 karmiphuc. The libraries in each `vendor` folder keep their own licences, and the scans and recordings named above are CC0.
