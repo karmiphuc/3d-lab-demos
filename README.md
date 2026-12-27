@@ -6,9 +6,11 @@ Interactive 3D scenes that run in the browser, with no build step. The gallery i
 
 | Demo | What it is |
 |---|---|
-| [The Field, 1274](https://karmiphuc.github.io/3d-lab-demos/demos/samurai-and-mongol-general/) | A 45-second duel between a samurai and a Mongol general in long grass under cherry blossom. |
+| [The Field, 1274](https://karmiphuc.github.io/3d-lab-demos/demos/samurai-and-mongol-general/) | A 46-second duel between a samurai and a Mongol general in long grass under cherry blossom. |
 | [The Winged Hussars at Vienna](https://karmiphuc.github.io/3d-lab-demos/demos/winged-hussars-vienna/) | A 40-second film of the charge of 12 September 1683, with over three hundred riders. |
 | [Two knights, fighting](https://karmiphuc.github.io/3d-lab-demos/demos/two-knights-fighting/) | A 20-second sword fight you can scrub, slow down and relight. Inspect shows the quads, four levels of detail and the moving colliders. |
+
+[Three fights, two days](https://karmiphuc.github.io/3d-lab-demos/devblog/) is a short devblog on how the three were made, and what went wrong first.
 
 ## Run it
 
@@ -40,7 +42,8 @@ GitHub Pages serves the root of `main`, so a push is a release.
 
 - Motion: guards, blows, falls and the horses' gaits are the tables of [code-sculpted-armies](https://github.com/karmiphuc/code-sculpted-armies) (MIT, © 2026 karmiphuc), fitted to these bodies. The staging, the footwork and the contacts between the two men were added here.
 - Scans from [Poly Haven](https://polyhaven.com), all CC0: the skies `champagne_castle_1` and `ludwikowice_farmland`, the grounds `sparse_grass`, `grass_path_2` and `brown_mud_03`, `antique_katana_01` for the samurai's sword, `horse_head` as the base of the horses' heads and `marble_bust_01` as the base of the men's faces.
-- The bodies, armour, cloth, trees, grass and sound were made with code for these films. The samurai follows a reference sheet and the general's lamellar follows a game still; the engraving, crests and patterns are new.
+- The iron, boots and leather heard in **The Field** are real recordings, both sets CC0: [weapon impacts](https://opengameart.org/node/146863) by Ben Jaszczak and Brian Nelson, and the [Weapons and Apparel SFX Library](https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library) by Jan Schupke. Its wind, drums and strings, and all the sound of **Vienna**, were made with code.
+- The bodies, armour, cloth, trees and grass were made with code for these films. The samurai follows a reference sheet and the general's lamellar follows a game still; the engraving, crests and patterns are new.
 - Two renderers draw the same film. **Max** uses WebGPU: cascaded soft shadows, one bounce of light, reflections, shadowed air, temporal anti-aliasing, motion blur, lens blur, bloom, and wear and grime from masks baked out of the armour's own shape. **Standard** uses three.js on WebGL2. The page picks Max when the browser has it and falls back when the card cannot keep up; `?tier=standard` forces the second.
 - The surface shaders are written once in GLSL and translated to WGSL with [naga](https://github.com/gfx-rs/wgpu/tree/trunk/naga).
 - Code: [three.js](https://threejs.org), under the MIT licence. Its licence text is in each demo's `vendor` folder.
