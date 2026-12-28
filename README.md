@@ -55,6 +55,7 @@ GitHub Pages serves the root of `main`, so a push is a release.
 - Two renderers draw the same film. **Max** uses WebGPU: cascaded soft shadows, one bounce of light, reflections, shadowed air, temporal anti-aliasing, motion blur, lens blur, bloom, and wear and grime from masks baked out of the armour's own shape. **Standard** uses three.js on WebGL2. The page picks Max when the browser has it and falls back when the card cannot keep up; `?tier=standard` forces the second.
 - The surface shaders are written once in GLSL and translated to WGSL with [naga](https://github.com/gfx-rs/wgpu/tree/trunk/naga).
 - Code: [three.js](https://threejs.org), under the MIT licence. Its licence text is in each demo's `vendor` folder.
+- The general's death in **The Field** is a physics simulation, run beforehand with [MuJoCo](https://github.com/google-deepmind/mujoco) (Apache 2.0). Only the motion it gave is in the demo.
 - They are films, not reconstructions. The samurai's mask, mirror crest and paired swords belong to later centuries than 1274.
 
 Typefaces are Barlow and Grenze, loaded from Google Fonts.
