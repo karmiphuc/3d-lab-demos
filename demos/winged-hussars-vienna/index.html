@@ -29,11 +29,15 @@ async function gauge() {
   fit();
   return ms;
 }
+// every shot is drawn once, unseen, before the film starts: what a graphics card has to prepare for a new picture it prepares now and not at the cut
+async function warm() { const S = F.SHOTS, was = scale; scale = .3; fit(); for (let i = 0; i < S.length; i++) { const a = performance.now(), t = S[i].at + S[i].long * .5; F.frame(t); F.frame(t + 1 / 60); await done(); $('say').textContent = `Preparing shot ${i + 1} of ${S.length}.`; await new Promise(r => setTimeout(r, 0)); if (performance.now() - a > 4000) break; } scale = was; }
+// the sound says what time it is, but only every so often: between its answers the picture keeps its own even pace and leans gently towards it
+let at = 0, seenAt = 0; const pace = now => { const s = sound.currentTime, d = Math.min(.1, (now - seenAt) / 1000); seenAt = now; if (sound.paused) return at = s; at += d; const off = s - at; at += Math.abs(off) > .12 ? off : off * .06; return at; };
 async function build() {
   bared = null; $('mesh').textContent = 'Show mesh'; $('back').hidden = true; const old = $('c'), c = old.cloneNode(false); old.replaceWith(c); const [m, T, E] = await Promise.all([import('./relief.js'), import('three'), import('./engine.js')]), [w, h] = box(); gpu = null; F = null; let P;
   if (tier === 'max') try { const [{ Max }, S] = await Promise.all([import('./gpu.js'), fetch('shaders.json').then(r => r.json())]); gpu = await Max.open(c, S); E.MAX.on = true; F = await m.make(c, { w, h, gpu }); } catch (e) { console.warn('No Max here:', e.message || e); gpu = null; F = null; tier = 'standard'; return build(); }
   else { E.MAX.on = false; if (!document.createElement('canvas').getContext('webgl2')) throw new Error('no WebGL2'); F = await m.make(c, { w, h, dpr: 1 }); }
-  await new Promise(r => { T.DefaultLoadingManager.onLoad = r; setTimeout(r, 6000); }); fit(); F.frame(.9); await done(); const ms = await gauge(); if (gpu && ms > 45 && !only) { tier = 'standard'; scale = 1; return build(); } await new Promise(r => setTimeout(r, 60)); $('tier').hidden = !navigator.gpu; $('tier').textContent = tier === 'max' ? 'Max: WebGPU' : 'Standard: WebGL2';
+  await new Promise(r => { T.DefaultLoadingManager.onLoad = r; setTimeout(r, 6000); }); fit(); F.frame(.9); await done(); await warm(); const ms = await gauge(); if (gpu && ms > 45 && !only) { tier = 'standard'; scale = 1; return build(); } await new Promise(r => setTimeout(r, 60)); $('tier').hidden = !navigator.gpu; $('tier').textContent = tier === 'max' ? 'Max: WebGPU' : 'Standard: WebGL2';
 }
 // the sound is fetched whole, so that any moment can be reached even from a server that only sends files from their start
 const whole = () => fetch('film.m4a').then(r => r.ok ? r.blob() : Promise.reject()).then(b => new Promise(ok => { track.addEventListener('loadedmetadata', ok, { once: true }); setTimeout(ok, 3000); track.src = URL.createObjectURL(b); })).catch(() => {});
@@ -45,7 +49,7 @@ async function change(to) { if (busy) return; busy = true; const t = sound.curre
 function video() { const t = mode === 'live' ? sound.currentTime : 0; sound.pause(); mode = 'video'; B.classList.add('video'); start(t); }
 function start(t) { B.classList.add('on'); const c = clock(); c.muted = sound.muted; c.currentTime = t; c.play().catch(e => { if (e.name === 'NotSupportedError' && c === track) { sound = quiet; quiet.currentTime = t; quiet.play(); } }); $('swap').textContent = mode === 'video' ? 'Live' : 'Video'; $('mesh').hidden = mode !== 'live'; $('back').hidden = mode !== 'live' || !F?.look; if (mode === 'live') tell('Not a video: your computer is drawing this now. Drag to look around.'); else $('hint').classList.remove('show'); wake(); requestAnimationFrame(tick); }
 let going = false, moved = false; function tick(now) {
-  if (mode !== 'live') { going = false; show(); if (mode === 'video') setTimeout(() => requestAnimationFrame(tick), 100); return; } show(); const t = Math.min(sound.currentTime, LONG - .02);
+  if (mode !== 'live') { going = false; show(); if (mode === 'video') setTimeout(() => requestAnimationFrame(tick), 100); return; } show(); const t = Math.min(pace(now), LONG - .02);
   if (Math.abs(t - drawn) > .004 || moved) { moved = false; const q = F.SHOTS.findIndex(q => t < q.at + q.long), cut = q !== shot; shot = q;
     if (cut && times.length > 30) { times.sort((a, b) => a - b); const m = times[times.length >> 1]; if (m > 34 && scale > (gpu ? .5 : .42)) { scale = Math.max(gpu ? .5 : .42, scale * .8); F.thin(scale < .75 ? .6 : 1); fit(); } else if (m > 60 && ++low === 2) $('swap').textContent = 'Smoother: video'; } if (cut) times = [];          // only at a cut, where the picture changes anyway
     F.frame(t); drawn = t; if (!sound.paused && !cut) { const d = now - last; if (d < 600) times.push(d); } } last = now; requestAnimationFrame(tick);
