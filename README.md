@@ -7,7 +7,7 @@ Interactive 3D scenes that run in the browser, with no build step. The gallery i
 | Demo | What it is |
 |---|---|
 | [The Field, 1274](https://karmiphuc.github.io/3d-lab-demos/demos/samurai-and-mongol-general/) | A 46-second duel between a samurai and a Mongol general in long grass under cherry blossom. |
-| [The Winged Hussars at Vienna](https://karmiphuc.github.io/3d-lab-demos/demos/winged-hussars-vienna/) | An 84-second film of the charge of 12 September 1683, in twenty-four shots with over three hundred riders. |
+| [The Winged Hussars at Vienna](https://karmiphuc.github.io/3d-lab-demos/demos/winged-hussars-vienna/) | An 85-second film of the siege and the charge of 12 September 1683, in twenty-nine shots with over three hundred riders. |
 | [Two knights, fighting](https://karmiphuc.github.io/3d-lab-demos/demos/two-knights-fighting/) | A 20-second sword fight you can scrub, slow down and relight. Inspect shows the quads, four levels of detail and the moving colliders. |
 
 [Three fights, three days](https://karmiphuc.github.io/3d-lab-demos/devblog/) is a short devblog on how the three were made, and what went wrong first.
@@ -48,7 +48,7 @@ GitHub Pages serves the root of `main`, so a push is a release.
 
 **The Field, 1274** and **The Winged Hussars at Vienna**
 
-- Motion: guards, blows, falls and the horses' gaits are the tables of [code-sculpted-armies](https://github.com/karmiphuc/code-sculpted-armies) (MIT, © 2026 karmiphuc), fitted to these bodies. The staging, the footwork and the contacts between the two men were added here.
+- Motion: guards, blows, falls and the horses' gaits are the tables of [code-sculpted-armies](https://github.com/karmiphuc/code-sculpted-armies) (MIT, © 2026 karmiphuc), fitted to these bodies. So are the pike drill and every walk and run of the foot soldiers in **Vienna**. The staging, the footwork of the duel and the contacts between the two men were added here.
 - Scans from [Poly Haven](https://polyhaven.com), all CC0: the skies `champagne_castle_1` and `ludwikowice_farmland`, the grounds `sparse_grass`, `grass_path_2` and `brown_mud_03`, `antique_katana_01` for the samurai's sword, `cannon_01`, `wicker_basket_01`, `wine_barrel_01` and `wooden_bucket_01` in the siege lines, `broken_brick_wall`, `red_mud_stones` and `rubble` for the city wall and the earthworks, `horse_head` as the base of the horses' heads and `marble_bust_01` as the base of the men's faces.
 - The iron, boots and leather heard in **The Field** are real recordings, all CC0: [weapon impacts](https://opengameart.org/node/146863) by Ben Jaszczak and Brian Nelson, and the [Weapons and Apparel SFX Library](https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library) by Jan Schupke. Its wind, drums and strings were made with code. What you hear when a man falls also comes from [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) by rubberduck and [12 wet towel sounds](https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds) by qubodup.
 - In **Vienna** the music was written for the film and made with code, like the hooves, the guns and the bell. The blows use the same CC0 recordings as **The Field**, and the war horn is [Their Coming](https://opengameart.org/content/their-coming-generic-horn-sound) by StumpyStrust (CC0).
@@ -57,7 +57,7 @@ GitHub Pages serves the root of `main`, so a push is a release.
 - The surface shaders are written once in GLSL and translated to WGSL with [naga](https://github.com/gfx-rs/wgpu/tree/trunk/naga).
 - Code: [three.js](https://threejs.org), under the MIT licence. Its licence text is in each demo's `vendor` folder.
 - The general's death in **The Field** is a physics simulation, run beforehand with [MuJoCo](https://github.com/google-deepmind/mujoco) (Apache 2.0). Only the motion it gave is in the demo.
-- They are films, not reconstructions. The samurai's mask, mirror crest and paired swords belong to later centuries than 1274. At **Vienna** the small force on the hill, the king halting before the gate and the way the riders divide are staging; the real relief army was far larger and fought all day before the charge.
+- They are films, not reconstructions. The samurai's mask, mirror crest and paired swords belong to later centuries than 1274. At **Vienna** the breach on the day of the charge, the two small regiments on the hill, the king halting before the wall and the way the riders divide are staging; the real relief army was far larger and fought all day before the charge.
 
 Typefaces are Barlow and Grenze, loaded from Google Fonts.
 

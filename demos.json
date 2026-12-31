@@ -9,9 +9,9 @@
   {
     "folder": "winged-hussars-vienna",
     "title": "The Winged Hussars at Vienna",
-    "text": "The charge that relieved Vienna on 12 September 1683, and nobody saw it coming. An 84-second film in twenty-four shots with over three hundred riders, drawn live with WebGPU, or WebGL2 where that is missing. Drag to move the camera, or show the mesh.",
-    "load": "51 MB live, or a 16 MB video",
-    "alt": "A winged hussar on a black horse gallops downhill, lances and pennons behind, towards a thin line of foot under a yellow flag"
+    "text": "Vienna, 12 September 1683. The wall is breached, pikes hold the gap, and nobody is watching the wood. An 85-second film in twenty-nine shots with over three hundred riders, drawn live with WebGPU, or WebGL2 where that is missing. Drag to move the camera, or show the mesh.",
+    "load": "63 MB live, or a 20 MB video",
+    "alt": "Winged hussars gallop out of a wood against the light and lower their lances together"
   },
   {
     "folder": "two-knights-fighting",
